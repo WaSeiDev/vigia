@@ -1,7 +1,7 @@
 def test_crear_expense_user_invalid(client):
     respuesta = client.post(
         "/expenses",
-        json={"amount": 150, "currency": "EUR", "user_id": 1, "category_id": 1},
+        json={"amount": 150, "currency": "EUR", "user_id": -1, "category_id": 1},
     )
     assert respuesta.status_code == 404
     assert respuesta.json() == {"detail": "Usuario no encontrado"}
