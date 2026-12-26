@@ -2,9 +2,9 @@ from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
 
 from api.database import session_connect
-from api.models.categories import Categories
-from api.models.expenses import Expenses
-from api.models.users import Users
+from api.models.categories import Category
+from api.models.expenses import Expense
+from api.models.users import User
 from api.schemas.expenses import ExpenseCreate, ExpenseResponse
 
 app = FastAPI()
@@ -17,14 +17,14 @@ async def root():
 
 @app.post("/expenses", status_code=201, response_model=ExpenseResponse)
 def expense_create(data: ExpenseCreate, db: Session = Depends(session_connect)):
-    user = db.get(Users, data.user_id)
+    user = db.get(User, data.user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
-    category = db.get(Categories, data.category_id)
+    category = db.get(Category, data.category_id)
     if category is None:
         raise HTTPException(status_code=404, detail="Categoría no encontrada")
 
-    expense = Expenses(**data.model_dump())
+    expense = Expense(**data.model_dump())
     db.add(expense)
     db.flush()
     db.refresh(expense)
