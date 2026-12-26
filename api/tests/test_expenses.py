@@ -47,6 +47,53 @@ def test_create_valid_expense(client, user, category):
     assert "id" in respuesta.json()
 
 
+def test_list_expenses(client):
+    respuesta = client.get("/expenses")
+
+    assert respuesta.status_code == 200
+    assert respuesta.json() == []
+
+
+def test_list_expenses_sorted(client, user, category):
+    expense1 = client.post(
+        "/expenses",
+        json={
+            "amount": 5,
+            "currency": "EUR",
+            "user_id": user.id,
+            "category_id": category.id,
+            "expense_date": "2026-12-20T10:00:00Z",
+        },
+    )
+
+    expense2 = client.post(
+        "/expenses",
+        json={
+            "amount": 10,
+            "currency": "EUR",
+            "user_id": user.id,
+            "category_id": category.id,
+            "expense_date": "2026-12-25T10:00:00Z",
+        },
+    )
+
+    expense3 = client.post(
+        "/expenses",
+        json={
+            "amount": 7,
+            "currency": "EUR",
+            "user_id": user.id,
+            "category_id": category.id,
+            "expense_date": "2026-12-21T10:00:00Z",
+        },
+    )
+
+    respuesta = client.get("/expenses")
+    assert respuesta.json()[0]["id"] == expense2.json()["id"]
+    assert respuesta.json()[1]["id"] == expense3.json()["id"]
+    assert respuesta.json()[2]["id"] == expense1.json()["id"]
+
+
 def test_health(client):
     respuesta = client.get("/health")
     assert respuesta.status_code == 200
