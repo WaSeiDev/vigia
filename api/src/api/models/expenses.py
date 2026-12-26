@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from api.models.base import Base
 
 
-class Expenses(Base):
+class Expense(Base):
     __tablename__ = "expenses"
     amount: Mapped[Decimal] = mapped_column(Numeric(19, 4))
     currency: Mapped[str] = mapped_column(String(3))
@@ -19,5 +19,5 @@ class Expenses(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"))
 
-    user: Mapped["Users"] = relationship(back_populates="expenses")
-    category: Mapped["Categories"] = relationship(back_populates="expenses")
+    user: Mapped["User"] = relationship(back_populates="expenses")
+    category: Mapped["Category"] = relationship(back_populates="expenses")

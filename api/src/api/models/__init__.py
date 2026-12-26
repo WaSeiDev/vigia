@@ -1,6 +1,6 @@
-from api.models.categories import Categories
-from api.models.expenses import Expenses
-from api.models.homes import Homes
-from api.models.users import Users
+from api.models.categories import Category
+from api.models.expenses import Expense
+from api.models.homes import Home
+from api.models.users import User
 
-__all__ = ["Categories", "Expenses", "Homes", "Users"]
+__all__ = ["Category", "Expense", "Home", "User"]
