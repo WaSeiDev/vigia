@@ -1,4 +1,5 @@
 from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from api.database import session_connect
@@ -31,6 +32,7 @@ def expense_create(data: ExpenseCreate, db: Session = Depends(session_connect)):
     return expense
 
 
-@app.get("/expenses")
-async def list_expenses(db: Session = Depends(session_connect)):
-    return {"message": "Otras cosas"}
+@app.get("/expenses", response_model=list[ExpenseResponse])
+def list_expenses(db: Session = Depends(session_connect)):
+    query = select(Expense).order_by(Expense.expense_date.desc())
+    return db.scalars(query).all()
