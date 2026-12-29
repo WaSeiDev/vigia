@@ -64,3 +64,12 @@ def category(db):
     db.commit()
 
     return categoria
+
+
+@pytest.fixture
+def home(db):
+    hogar = Home(name="Colombia")
+    db.add(hogar)
+    db.commit()
+
+    return hogar
