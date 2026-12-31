@@ -1,4 +1,4 @@
-def test_crear_expense_user_invalid(client):
+def test_create_expense_user_invalid(client):
     respuesta = client.post(
         "/expenses",
         json={"amount": 150, "currency": "EUR", "user_id": -1, "category_id": 1},
@@ -7,7 +7,7 @@ def test_crear_expense_user_invalid(client):
     assert respuesta.json() == {"detail": "Usuario no encontrado"}
 
 
-def test_crear_expense_category_invalid(client, user):
+def test_create_expense_category_invalid(client, user):
     respuesta = client.post(
         "/expenses",
         json={"amount": 150, "currency": "EUR", "user_id": user.id, "category_id": 0},
@@ -16,7 +16,7 @@ def test_crear_expense_category_invalid(client, user):
     assert respuesta.json() == {"detail": "Categoría no encontrada"}
 
 
-def test_crear_expense_with_invalid_currency(client, user, category):
+def test_create_expense_with_invalid_currency(client, user, category):
     respuesta = client.post(
         "/expenses",
         json={
