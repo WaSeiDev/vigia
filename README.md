@@ -2,11 +2,11 @@
 
 Gestor de finanzas personales con captura por Telegram.
 
-- **API** (`api/`): Python + FastAPI + PostgreSQL. Registra y lista gastos.
+- **API** (`api/`): Python + FastAPI + PostgreSQL. Gestiona gastos, categorías y usuarios.
 - **Lume** (`bot/`): bot de Telegram para apuntar los gastos. *Pendiente.*
 - **Panel** (`web/`): React + TypeScript, instalable como PWA. *Pendiente.*
 
-Estado: en desarrollo, v0.1.0 en camino.
+Estado: en desarrollo, v0.2.0 en camino.
 
 ## Cómo empezar
 
@@ -49,7 +49,7 @@ Debe responder `{"message":"Hello World"}`. La documentación interactiva está 
 
 ## Registrar un gasto
 
-Todavía no hay endpoints para crear usuarios ni categorías, así que los primeros se crean en la base de datos. Abre `psql`:
+Todavía no hay endpoint para crear hogares, así que el primero se crea en la base de datos. Abre `psql`:
 
 ```bash
 docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
@@ -58,20 +58,39 @@ docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 Pega esto y sal con `\q`:
 
 ```sql
-WITH hogar AS (
-    INSERT INTO homes (name) VALUES ('Mi hogar') RETURNING id
-)
-INSERT INTO users (name, home_id) SELECT 'Ana', id FROM hogar RETURNING id AS user_id;
-
-INSERT INTO categories (name) VALUES ('Comida') RETURNING id AS category_id;
+INSERT INTO homes (name) VALUES ('Mi hogar') RETURNING id;
 ```
 
-Usa en la petición los dos ids que te haya devuelto:
+Con ese hogar ya puedes crear el resto desde la API. En cada respuesta verás el `id` que necesitas en el siguiente paso (aquí se supone que son `1`).
+
+**1. Crea un usuario**
+
+```bash
+curl -X POST http://localhost:8080/users \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Ana", "home_id": 1}'
+```
+
+**2. Crea una categoría**
+
+```bash
+curl -X POST http://localhost:8080/categories \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Comida", "home_id": 1}'
+```
+
+**3. Registra el gasto**
 
 ```bash
 curl -X POST http://localhost:8080/expenses \
   -H "Content-Type: application/json" \
   -d '{"amount": 12.50, "currency": "EUR", "user_id": 1, "category_id": 1}'
+```
+
+**4. Consulta los gastos de ese usuario**
+
+```bash
+curl "http://localhost:8080/expenses?user_id=1"
 ```
 
 ## Endpoints
@@ -80,7 +99,11 @@ curl -X POST http://localhost:8080/expenses \
 |---|---|---|
 | `GET` | `/health` | Comprueba que la API responde |
 | `POST` | `/expenses` | Registra un gasto |
-| `GET` | `/expenses` | Lista los gastos, los más recientes primero |
+| `GET` | `/expenses` | Lista los gastos, los más recientes primero. Con `?user_id=N` solo los de ese usuario |
+| `POST` | `/categories` | Crea una categoría. Devuelve `409` si el nombre ya existe en el mismo hogar |
+| `GET` | `/categories` | Lista las categorías por nombre |
+| `POST` | `/users` | Crea un usuario. Devuelve `404` si el hogar no existe y `409` si el `telegram_id` ya está en uso |
+| `GET` | `/users` | Lista los usuarios por nombre |
 
 ## Tests
 
