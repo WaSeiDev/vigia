@@ -28,6 +28,8 @@ def create_expense(data: ExpenseCreate, db: Session = Depends(session_connect)):
 
 
 @router.get("", response_model=list[ExpenseResponse])
-def list_expenses(db: Session = Depends(session_connect)):
+def list_expenses(user_id: int | None = None, db: Session = Depends(session_connect)):
     query = select(Expense).order_by(Expense.expense_date.desc())
+    if user_id is not None:
+        query = query.where(Expense.user_id == user_id)
     return db.scalars(query).all()
