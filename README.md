@@ -6,7 +6,7 @@ Gestor de finanzas personales con captura por Telegram.
 - **Lume** (`bot/`): bot de Telegram para apuntar los gastos. *Pendiente.*
 - **Panel** (`web/`): React + TypeScript, instalable como PWA. *Pendiente.*
 
-Estado: en desarrollo, v0.2.0 en camino.
+Estado: en desarrollo, última versión v0.2.0.
 
 ## Cómo empezar
 
