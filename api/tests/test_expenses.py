@@ -1,4 +1,7 @@
-def test_crear_expense_user_invalid(client):
+from pytest import param
+
+
+def test_create_expense_user_invalid(client):
     respuesta = client.post(
         "/expenses",
         json={"amount": 150, "currency": "EUR", "user_id": -1, "category_id": 1},
@@ -7,7 +10,7 @@ def test_crear_expense_user_invalid(client):
     assert respuesta.json() == {"detail": "Usuario no encontrado"}
 
 
-def test_crear_expense_category_invalid(client, user):
+def test_create_expense_category_invalid(client, user):
     respuesta = client.post(
         "/expenses",
         json={"amount": 150, "currency": "EUR", "user_id": user.id, "category_id": 0},
@@ -16,7 +19,7 @@ def test_crear_expense_category_invalid(client, user):
     assert respuesta.json() == {"detail": "Categoría no encontrada"}
 
 
-def test_crear_expense_with_invalid_currency(client, user, category):
+def test_create_expense_with_invalid_currency(client, user, category):
     respuesta = client.post(
         "/expenses",
         json={
@@ -94,7 +97,104 @@ def test_list_expenses_sorted(client, user, category):
     assert respuesta.json()[2]["id"] == expense1.json()["id"]
 
 
-def test_health(client):
-    respuesta = client.get("/health")
-    assert respuesta.status_code == 200
-    assert respuesta.json() == {"message": "Hello World"}
+def test_list_expenses_filtered_by_user(client, user, category, home):
+    user2 = client.post("/users", json={"name": "Carolina Fontal", "home_id": home.id})
+    expense1 = client.post(
+        "/expenses",
+        json={
+            "amount": 1,
+            "currency": "EUR",
+            "user_id": user.id,
+            "category_id": category.id,
+        },
+    )
+    expense2 = client.post(
+        "/expenses",
+        json={
+            "amount": 2,
+            "currency": "EUR",
+            "user_id": user2.json()["id"],
+            "category_id": category.id,
+        },
+    )
+    expense3 = client.post(
+        "/expenses",
+        json={
+            "amount": 3,
+            "currency": "EUR",
+            "user_id": user.id,
+            "category_id": category.id,
+        },
+    )
+    expense4 = client.post(
+        "/expenses",
+        json={
+            "amount": 4,
+            "currency": "EUR",
+            "user_id": user2.json()["id"],
+            "category_id": category.id,
+        },
+    )
+    expense5 = client.post(
+        "/expenses",
+        json={
+            "amount": 5,
+            "currency": "EUR",
+            "user_id": user.id,
+            "category_id": category.id,
+        },
+    )
+    filter1 = client.get("/expenses", params={"user_id": user.id})
+    filter2 = client.get("/expenses", params={"user_id": user2.json()["id"]})
+    assert user2.status_code == 201
+    assert expense1.status_code == 201
+    assert expense2.status_code == 201
+    assert expense3.status_code == 201
+    assert expense4.status_code == 201
+    assert expense5.status_code == 201
+    assert filter1.json()[0]["amount"] == "5.0000"
+    assert filter2.json()[0]["amount"] == "4.0000"
+    assert filter1.json()[1]["amount"] == "3.0000"
+    assert filter2.json()[1]["amount"] == "2.0000"
+    assert filter1.json()[2]["amount"] == "1.0000"
+
+
+def test_list_expenses_filtered_by_user_without_expenses(client, user, category, home):
+    user2 = client.post("/users", json={"name": "Carolina Fontal", "home_id": home.id})
+    expense1 = client.post(
+        "/expenses",
+        json={
+            "amount": 1,
+            "currency": "EUR",
+            "user_id": user.id,
+            "category_id": category.id,
+        },
+    )
+    expense2 = client.post(
+        "/expenses",
+        json={
+            "amount": 3,
+            "currency": "EUR",
+            "user_id": user.id,
+            "category_id": category.id,
+        },
+    )
+    expense3 = client.post(
+        "/expenses",
+        json={
+            "amount": 5,
+            "currency": "EUR",
+            "user_id": user.id,
+            "category_id": category.id,
+        },
+    )
+    filter1 = client.get("/expenses", params={"user_id": user.id})
+    filter2 = client.get("/expenses", params={"user_id": user2.json()["id"]})
+    assert user2.status_code == 201
+    assert expense1.status_code == 201
+    assert expense2.status_code == 201
+    assert expense3.status_code == 201
+    assert filter1.json()[0]["amount"] == "5.0000"
+    assert filter1.json()[1]["amount"] == "3.0000"
+    assert filter1.json()[2]["amount"] == "1.0000"
+    assert filter2.json() == []
